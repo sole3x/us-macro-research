@@ -62,6 +62,12 @@ The default base is `./`, so the build also works from any folder or subdomain.
 
 Notes: ICE BofA series on FRED only cover roughly the last three years, so those indicators have no 10-year percentile. The regime label is a transparent rule-based heuristic, not a forecast. Nothing here is investment advice.
 
+## Built with Grok
+
+The weekly digest's narrative commentary is drafted or polished with Grok. The underlying signals, percentiles and liquidity figures are still produced by the rule-based pipeline from FRED, Treasury Fiscal Data and Yahoo Finance.
+
+> 每周摘要中的叙述性解读由 Grok 起草或润色。信号、分位数和流动性数据仍由规则引擎根据上述数据源计算。
+
 ## License
 
 MIT
