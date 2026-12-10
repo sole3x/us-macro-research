@@ -1,0 +1,107 @@
+# Series registry for US Macro Research.
+# source: fred | yahoo | derived ; transform: level | yoy_pct | mom_diff | qoq_saar
+# stage: fiscal_supply | growth_inflation | fed_policy | liquidity | credit_assets
+# card: true -> shown as a card on the Causal Map
+# higher_is: tighter | looser | hotter | cooler | stress | neutral
+
+stages:
+  - id: fiscal_supply
+    name_en: Fiscal & Supply
+    name_zh: 财政与供给
+  - id: growth_inflation
+    name_en: Growth & Inflation
+    name_zh: 增长与通胀现实
+  - id: fed_policy
+    name_en: Fed & Policy Pricing
+    name_zh: 美联储与政策定价
+  - id: liquidity
+    name_en: USD Liquidity
+    name_zh: 美元流动性
+  - id: credit_assets
+    name_en: Credit & Risk Assets
+    name_zh: 信用与大类资产
+
+series:
+  # ---------------- Fiscal & Supply ----------------
+  - {id: GFDEBTN, source: fred, symbol: GFDEBTN, name_en: Federal Debt, name_zh: 联邦政府债务, unit: "$T", scale: 0.000001, transform: level, stage: fiscal_supply, higher_is: tighter, card: true, upstream: [], downstream: [DGS10, NET_LIQUIDITY],
+     description_en: "Total public debt outstanding. Larger supply needs more private absorption and pushes term premia up.", description_zh: "联邦公共债务总额。供给越大，需要更多私人部门承接，推升期限溢价。", formula_en: "FRED GFDEBTN (millions USD) / 1,000,000", formula_zh: "FRED GFDEBTN（百万美元）/ 1,000,000"}
+  - {id: DCOILWTICO, source: fred, symbol: DCOILWTICO, name_en: WTI Crude Oil, name_zh: WTI 原油, unit: "$/bbl", scale: 1.0, transform: level, stage: fiscal_supply, higher_is: hotter, card: true, upstream: [], downstream: [CPIAUCSL, T10YIE],
+     description_en: "Energy is the fastest supply-side channel into headline inflation and breakevens.", description_zh: "能源是供给侧向总体通胀与盈亏平衡通胀传导最快的渠道。", formula_en: "Daily spot price (FRED)", formula_zh: "日度现货价格（FRED）"}
+  - {id: CES0500000003, source: fred, symbol: CES0500000003, name_en: Avg Hourly Earnings YoY, name_zh: 平均时薪同比, unit: "%", scale: 1.0, transform: yoy_pct, stage: fiscal_supply, higher_is: hotter, card: true, upstream: [UNRATE], downstream: [CPILFESL, PCEPILFE],
+     description_en: "Wage growth feeds services inflation; a sticky wage trend limits how far the Fed can ease.", description_zh: "工资增速推动服务通胀；工资黏性限制美联储降息空间。", formula_en: "YoY % change of private average hourly earnings", formula_zh: "私人部门平均时薪同比变化"}
+
+  # ---------------- Growth & Inflation ----------------
+  - {id: GDPC1, source: fred, symbol: GDPC1, name_en: Real GDP (QoQ SAAR), name_zh: 实际 GDP（环比折年率）, unit: "%", scale: 1.0, transform: qoq_saar, stage: growth_inflation, higher_is: hotter, card: true, upstream: [], downstream: [UNRATE, DGS2],
+     description_en: "Headline real output growth, annualized quarter-on-quarter.", description_zh: "实际产出增速，季度环比折年率。", formula_en: "((GDP_t / GDP_t-1)^4 - 1) x 100", formula_zh: "((GDP_t / GDP_t-1)^4 - 1) x 100"}
+  - {id: INDPRO, source: fred, symbol: INDPRO, name_en: Industrial Production YoY, name_zh: 工业产出同比, unit: "%", scale: 1.0, transform: yoy_pct, stage: growth_inflation, higher_is: hotter, card: false}
+  - {id: RSAFS, source: fred, symbol: RSAFS, name_en: Retail Sales YoY, name_zh: 零售销售同比, unit: "%", scale: 1.0, transform: yoy_pct, stage: growth_inflation, higher_is: hotter, card: false}
+  - {id: CPIAUCSL, source: fred, symbol: CPIAUCSL, name_en: Headline CPI YoY, name_zh: CPI 同比, unit: "%", scale: 1.0, transform: yoy_pct, stage: growth_inflation, higher_is: hotter, card: true, upstream: [DCOILWTICO], downstream: [DFF, DGS2],
+     description_en: "Headline consumer price inflation.", description_zh: "总体消费者物价通胀。", formula_en: "YoY % change of CPI-U (SA)", formula_zh: "CPI-U（季调）同比变化"}
+  - {id: CPILFESL, source: fred, symbol: CPILFESL, name_en: Core CPI YoY, name_zh: 核心 CPI 同比, unit: "%", scale: 1.0, transform: yoy_pct, stage: growth_inflation, higher_is: hotter, card: false}
+  - {id: PCEPILFE, source: fred, symbol: PCEPILFE, name_en: Core PCE YoY, name_zh: 核心 PCE 同比, unit: "%", scale: 1.0, transform: yoy_pct, stage: growth_inflation, higher_is: hotter, card: true, upstream: [CES0500000003], downstream: [DFF],
+     description_en: "The Fed's preferred inflation gauge (2% target).", description_zh: "美联储首选通胀指标（目标 2%）。", formula_en: "YoY % change of core PCE price index", formula_zh: "核心 PCE 物价指数同比变化"}
+  - {id: UNRATE, source: fred, symbol: UNRATE, name_en: Unemployment Rate, name_zh: 失业率, unit: "%", scale: 1.0, transform: level, stage: growth_inflation, higher_is: cooler, card: true, upstream: [GDPC1], downstream: [DFF, BAMLH0A0HYM2],
+     description_en: "Labor slack. Rising unemployment is the clearest recession tell.", description_zh: "劳动力松弛程度；失业率上升是最清晰的衰退信号。", formula_en: "U-3 civilian unemployment rate", formula_zh: "U-3 失业率"}
+  - {id: PAYEMS, source: fred, symbol: PAYEMS, name_en: Nonfarm Payrolls (MoM), name_zh: 非农就业（月增）, unit: "K", scale: 1.0, transform: mom_diff, stage: growth_inflation, higher_is: hotter, card: false}
+  - {id: SAHMREALTIME, source: fred, symbol: SAHMREALTIME, name_en: Sahm Rule, name_zh: 萨姆规则, unit: "pp", scale: 1.0, transform: level, stage: growth_inflation, higher_is: cooler, card: false,
+     description_en: "3m avg unemployment minus its 12m low; >= 0.50 has marked every US recession start since 1970.", description_zh: "失业率3个月均值相对12个月低点的上升幅度；>=0.50 标志衰退开始。", formula_en: "MA3(UNRATE) - min(MA3(UNRATE), 12m)", formula_zh: "UNRATE 三月均值 - 过去12个月最低值",
+     alert_thresholds: {watch: 0.35, alert: 0.50}}
+  - {id: ICSA, source: fred, symbol: ICSA, name_en: Initial Jobless Claims, name_zh: 初请失业金, unit: "K", scale: 0.001, transform: level, stage: growth_inflation, higher_is: cooler, card: false}
+
+  # ---------------- Fed & Policy ----------------
+  - {id: DFF, source: fred, symbol: DFF, name_en: Effective Fed Funds Rate, name_zh: 有效联邦基金利率, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: true, upstream: [CPIAUCSL, PCEPILFE, UNRATE], downstream: [DGS2, NET_LIQUIDITY],
+     description_en: "Policy rate as realized in the overnight market.", description_zh: "隔夜市场实现的政策利率。", formula_en: "Daily effective federal funds rate", formula_zh: "日度有效联邦基金利率"}
+  - {id: DGS2, source: fred, symbol: DGS2, name_en: 2Y Treasury Yield, name_zh: 2年期美债收益率, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: true, upstream: [DFF, CPIAUCSL], downstream: [DGS10, SP500],
+     description_en: "Market-implied path of policy rates; leads the Fed.", description_zh: "市场隐含的政策利率路径，领先于美联储。", formula_en: "Constant-maturity 2Y yield", formula_zh: "2年期固定期限收益率"}
+  - {id: DFII10, source: fred, symbol: DFII10, name_en: 10Y Real Yield (TIPS), name_zh: 10年期实际利率（TIPS）, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: true, upstream: [DGS2], downstream: [GOLD, SP500],
+     description_en: "Real cost of capital; the key discount-rate driver for long-duration assets and gold.", description_zh: "实际资金成本，是长久期资产与黄金的核心折现率驱动。", formula_en: "10Y TIPS constant-maturity yield", formula_zh: "10年期 TIPS 固定期限收益率"}
+  - {id: T10Y2Y, source: fred, symbol: T10Y2Y, name_en: 10Y-2Y Spread, name_zh: 10Y-2Y 期限利差, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: looser, card: true, upstream: [DGS2], downstream: [BAMLH0A0HYM2],
+     description_en: "Curve slope. Inversion (<0) has preceded most recessions.", description_zh: "收益率曲线斜率；倒挂（<0）曾领先多数衰退。", formula_en: "DGS10 - DGS2", formula_zh: "DGS10 - DGS2",
+     alert_thresholds: {watch: 0.0}}
+  - {id: T10Y3M, source: fred, symbol: T10Y3M, name_en: 10Y-3M Spread, name_zh: 10Y-3M 期限利差, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: looser, card: false}
+  - {id: DGS1MO, source: fred, symbol: DGS1MO, name_en: 1M Treasury, name_zh: 1月期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: DGS3MO, source: fred, symbol: DGS3MO, name_en: 3M Treasury, name_zh: 3月期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: DGS6MO, source: fred, symbol: DGS6MO, name_en: 6M Treasury, name_zh: 6月期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: DGS1, source: fred, symbol: DGS1, name_en: 1Y Treasury, name_zh: 1年期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: DGS3, source: fred, symbol: DGS3, name_en: 3Y Treasury, name_zh: 3年期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: DGS5, source: fred, symbol: DGS5, name_en: 5Y Treasury, name_zh: 5年期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: DGS7, source: fred, symbol: DGS7, name_en: 7Y Treasury, name_zh: 7年期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: DGS10, source: fred, symbol: DGS10, name_en: 10Y Treasury Yield, name_zh: 10年期美债收益率, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false}
+  - {id: DGS20, source: fred, symbol: DGS20, name_en: 20Y Treasury, name_zh: 20年期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: DGS30, source: fred, symbol: DGS30, name_en: 30Y Treasury, name_zh: 30年期美债, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false, hidden: true}
+  - {id: T5YIFR, source: fred, symbol: T5YIFR, name_en: 5Y5Y Forward Inflation, name_zh: 5Y5Y 远期通胀预期, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: hotter, card: false}
+  - {id: T10YIE, source: fred, symbol: T10YIE, name_en: 10Y Breakeven Inflation, name_zh: 10年期盈亏平衡通胀, unit: "%", scale: 1.0, transform: level, stage: fed_policy, higher_is: hotter, card: false}
+  - {id: POLICY_GAP, source: derived, name_en: 2Y minus Fed Funds (Policy Gap), name_zh: 2Y 减联邦基金利率（政策抢跑）, unit: bp, scale: 1.0, transform: level, stage: fed_policy, higher_is: tighter, card: false,
+     description_en: "Positive = market prices hikes ahead; negative = market prices cuts ahead of the Fed.", description_zh: "为正表示市场定价加息；为负表示市场抢跑定价降息。", formula_en: "(DGS2 - DFF) x 100", formula_zh: "(DGS2 - DFF) x 100",
+     alert_thresholds: {watch: 50}}
+
+  # ---------------- USD Liquidity ----------------
+  - {id: WALCL, source: fred, symbol: WALCL, name_en: Fed Total Assets, name_zh: 美联储总资产, unit: "$B", scale: 0.001, transform: level, stage: liquidity, higher_is: looser, card: true, upstream: [], downstream: [NET_LIQUIDITY],
+     description_en: "Size of the Fed balance sheet (QE/QT).", description_zh: "美联储资产负债表规模（QE/QT）。", formula_en: "WALCL (millions USD) / 1000", formula_zh: "WALCL（百万美元）/ 1000"}
+  - {id: WTREGEN, source: fred, symbol: WTREGEN, name_en: TGA (weekly, FRED), name_zh: 财政部 TGA（周频）, unit: "$B", scale: 0.001, transform: level, stage: liquidity, higher_is: tighter, card: false, hidden: true}
+  - {id: TGA_DAILY, source: derived, name_en: Treasury General Account (daily), name_zh: 财政部 TGA 账户（日频）, unit: "$B", scale: 1.0, transform: level, stage: liquidity, higher_is: tighter, card: true, upstream: [GFDEBTN], downstream: [NET_LIQUIDITY],
+     description_en: "Treasury cash at the Fed. A rising TGA drains reserves from the banking system.", description_zh: "财政部在美联储的现金账户；TGA 上升会抽走银行体系准备金。", formula_en: "Daily Treasury Statement (Fiscal Data API), spliced onto FRED WTREGEN pre-2022", formula_zh: "每日财政报表（Fiscal Data API），2022 年前拼接 FRED WTREGEN"}
+  - {id: RRPONTSYD, source: fred, symbol: RRPONTSYD, name_en: Overnight Reverse Repo, name_zh: 隔夜逆回购（RRP）, unit: "$B", scale: 1.0, transform: level, stage: liquidity, higher_is: tighter, card: true, upstream: [DFF], downstream: [NET_LIQUIDITY],
+     description_en: "Cash parked at the Fed by money funds; sidelined from markets.", description_zh: "货币基金停放在美联储的现金，处于市场之外。", formula_en: "RRPONTSYD (already in billions USD)", formula_zh: "RRPONTSYD（单位已是十亿美元）"}
+  - {id: WRESBAL, source: fred, symbol: WRESBAL, name_en: Bank Reserves, name_zh: 银行准备金, unit: "$B", scale: 0.001, transform: level, stage: liquidity, higher_is: looser, card: false}
+  - {id: NET_LIQUIDITY, source: derived, name_en: Net Liquidity, name_zh: 净流动性, unit: "$B", scale: 1.0, transform: level, stage: liquidity, higher_is: looser, card: true, upstream: [WALCL, TGA_DAILY, RRPONTSYD], downstream: [SP500, BTC],
+     description_en: "Fed assets minus TGA minus RRP: the liquidity actually available to risk markets.", description_zh: "美联储总资产 - TGA - RRP：真正可供风险市场使用的流动性。", formula_en: "WALCL - TGA - RRP", formula_zh: "WALCL - TGA - RRP"}
+
+  # ---------------- Credit & Risk Assets ----------------
+  - {id: BAMLH0A0HYM2, source: fred, symbol: BAMLH0A0HYM2, name_en: High Yield OAS, name_zh: 高收益债利差（OAS）, unit: "%", scale: 1.0, transform: level, stage: credit_assets, higher_is: stress, card: true, upstream: [T10Y2Y, UNRATE], downstream: [SP500],
+     description_en: "Credit risk premium; widening signals funding stress and recession pricing.", description_zh: "信用风险溢价；走阔意味着融资压力与衰退定价。", formula_en: "ICE BofA US High Yield option-adjusted spread", formula_zh: "ICE BofA 美国高收益债期权调整利差",
+     alert_thresholds: {watch: 4.5, alert: 6.0}}
+  - {id: NFCI, source: fred, symbol: NFCI, name_en: Chicago Fed NFCI, name_zh: 芝加哥联储金融状况指数, unit: idx, scale: 1.0, transform: level, stage: credit_assets, higher_is: stress, card: true, upstream: [BAMLH0A0HYM2], downstream: [SP500],
+     description_en: "Broad financial conditions; >0 means tighter than average.", description_zh: "综合金融条件；>0 表示比平均水平更紧。", formula_en: "Chicago Fed National Financial Conditions Index", formula_zh: "芝加哥联储全国金融状况指数"}
+  - {id: VIXCLS, source: fred, symbol: VIXCLS, name_en: VIX, name_zh: VIX 波动率, unit: idx, scale: 1.0, transform: level, stage: credit_assets, higher_is: stress, card: true, upstream: [], downstream: [SP500],
+     description_en: "Equity implied volatility.", description_zh: "股票隐含波动率。", formula_en: "CBOE VIX close", formula_zh: "CBOE VIX 收盘价"}
+  - {id: SP500, source: yahoo, symbol: "^GSPC", name_en: S&P 500, name_zh: 标普 500, unit: pts, scale: 1.0, transform: level, stage: credit_assets, higher_is: neutral, card: true, upstream: [NET_LIQUIDITY, DGS2], downstream: [],
+     description_en: "US large-cap equities.", description_zh: "美国大盘股。", formula_en: "Yahoo Finance ^GSPC close", formula_zh: "Yahoo Finance ^GSPC 收盘价"}
+  - {id: NDX, source: yahoo, symbol: "^NDX", name_en: Nasdaq 100, name_zh: 纳斯达克 100, unit: pts, scale: 1.0, transform: level, stage: credit_assets, higher_is: neutral, card: false}
+  - {id: GOLD, source: yahoo, symbol: "GC=F", name_en: Gold, name_zh: 黄金, unit: "$/oz", scale: 1.0, transform: level, stage: credit_assets, higher_is: neutral, card: false}
+  - {id: COPPER, source: yahoo, symbol: "HG=F", name_en: Copper, name_zh: 铜, unit: "$/lb", scale: 1.0, transform: level, stage: credit_assets, higher_is: neutral, card: false}
+  - {id: DXY, source: yahoo, symbol: "DX-Y.NYB", name_en: US Dollar Index, name_zh: 美元指数, unit: idx, scale: 1.0, transform: level, stage: credit_assets, higher_is: tighter, card: false}
+  - {id: BTC, source: yahoo, symbol: "BTC-USD", name_en: Bitcoin, name_zh: 比特币, unit: "$", scale: 1.0, transform: level, stage: credit_assets, higher_is: neutral, card: false}
+  - {id: COPPER_GOLD_RATIO, source: derived, name_en: Copper/Gold Ratio, name_zh: 铜金比, unit: x1000, scale: 1.0, transform: level, stage: credit_assets, higher_is: hotter, card: false,
+     description_en: "Market proxy for global growth: copper (cyclical) vs gold (defensive).", description_zh: "全球增长的市场代理：铜（周期）相对黄金（防御）。", formula_en: "(HG=F / GC=F) x 1000", formula_zh: "(HG=F / GC=F) x 1000"}
+  - {id: SP500_YOY, source: derived, name_en: S&P 500 YoY, name_zh: 标普 500 同比, unit: "%", scale: 1.0, transform: level, stage: credit_assets, higher_is: neutral, card: false}

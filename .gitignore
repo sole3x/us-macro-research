@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+pipeline/.venv/
+__pycache__/
+*.pyc
+web/node_modules/
+web/dist/
+.vite/
+.DS_Store
+Thumbs.db
+*.log
