@@ -10,8 +10,7 @@ export const TABS: { id: string; key: Key }[] = [
   { id: 'digest', key: 'tab.digest' },
 ]
 
-// Set to your repository URL after publishing.
-const REPO_URL = 'https://github.com/'
+const REPO_URL = 'https://github.com/sole3x/us-macro-research'
 
 export default function Header({ page }: { page: string }) {
   const { lang, setLang, theme, setTheme, range, setRange, meta, pick, t } = useApp()
