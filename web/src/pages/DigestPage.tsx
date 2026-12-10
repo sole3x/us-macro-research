@@ -21,11 +21,28 @@ export default function DigestPage() {
 
   const html = useMemo(() => {
     if (!current) return ''
-    // Weekly digests carry both languages under "## English" / "## 中文": show the active one.
+    // Weekly digests carry both languages under "## English" / "## 中文", plus an optional "## Grok commentary" section.
     let body = current.body
-    const iEn = body.indexOf('## English'), iZh = body.indexOf('## 中文')
+    const iGrok = body.indexOf('## Grok commentary')
+    const mainPart = iGrok >= 0 ? body.slice(0, iGrok) : body
+    const grokPart = iGrok >= 0 ? body.slice(iGrok) : ''
+
+    const iEn = mainPart.indexOf('## English'), iZh = mainPart.indexOf('## 中文')
     if (current.kind === 'weekly' && iEn >= 0 && iZh > iEn) {
-      body = lang === 'en' ? body.slice(iEn + '## English'.length, iZh) : body.slice(iZh + '## 中文'.length)
+      body = lang === 'en'
+        ? mainPart.slice(iEn + '## English'.length, iZh).trim()
+        : mainPart.slice(iZh + '## 中文'.length).trim()
+      if (grokPart) {
+        const gEn = grokPart.indexOf('### English'), gZh = grokPart.indexOf('### 中文')
+        if (gEn >= 0 && gZh > gEn) {
+          const section = lang === 'en'
+            ? `\n\n## Grok Commentary\n\n${grokPart.slice(gEn + '### English'.length, gZh).trim()}`
+            : `\n\n## Grok 解读\n\n${grokPart.slice(gZh + '### 中文'.length).trim()}`
+          body += section
+        } else {
+          body += `\n\n${grokPart.trim()}`
+        }
+      }
     }
     return marked.parse(body, { async: false }) as string
   }, [current, lang])
